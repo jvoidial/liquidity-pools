@@ -1,4 +1,4 @@
-name: Add Liquidity for All Three Tokens
+name: Create SGUIDE Pool
 
 on:
   workflow_dispatch:
@@ -11,18 +11,11 @@ jobs:
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
 
-      - name: Create SGUIDE Pool (Uniswap V3)
+      - name: Create SGUIDE Pool
         env:
           PRIVATE_KEY: ${{ secrets.DEPLOYER_KEY }}
         run: |
-          echo "Creating SGUIDE pool..."
-          cast send 0xb50DCEb0570557B9B7FE43D8cBDc9B3457D3dc5a \
-            "approve(address,uint256)" 0x2626664c2603336E57B271c5C0b26F421741e481 \
-            10000000000000000000000 \
-            --rpc-url https://mainnet.base.org \
-            --private-key "$PRIVATE_KEY" \
-            --legacy
-
+          echo "Creating SGUIDE Uniswap V3 pool..."
           cast send 0x2626664c2603336E57B271c5C0b26F421741e481 \
             "createAndInitializePoolIfNecessary(address,address,uint24,uint160)" \
             0xb50DCEb0570557B9B7FE43D8cBDc9B3457D3dc5a \
@@ -31,59 +24,6 @@ jobs:
             0 \
             --rpc-url https://mainnet.base.org \
             --private-key "$PRIVATE_KEY" \
+            --gas-limit 200000 \
             --legacy
           echo "✅ SGUIDE pool created"
-
-      - name: Create VDOO Pool (Uniswap V3)
-        env:
-          PRIVATE_KEY: ${{ secrets.DEPLOYER_KEY }}
-        run: |
-          echo "Creating VDOO pool..."
-          cast send 0x38e4f08D08b4D772A7B75669C356b4749dd2d30b \
-            "approve(address,uint256)" 0x2626664c2603336E57B271c5C0b26F421741e481 \
-            100000000000000000000000 \
-            --rpc-url https://mainnet.base.org \
-            --private-key "$PRIVATE_KEY" \
-            --legacy
-
-          cast send 0x2626664c2603336E57B271c5C0b26F421741e481 \
-            "createAndInitializePoolIfNecessary(address,address,uint24,uint160)" \
-            0x38e4f08D08b4D772A7B75669C356b4749dd2d30b \
-            0x4200000000000000000000000000000000000006 \
-            10000 \
-            0 \
-            --rpc-url https://mainnet.base.org \
-            --private-key "$PRIVATE_KEY" \
-            --legacy
-          echo "✅ VDOO pool created"
-
-      - name: Create PENNIES CHEQ Pool (Uniswap V3)
-        env:
-          PRIVATE_KEY: ${{ secrets.DEPLOYER_KEY }}
-        run: |
-          echo "Creating PENNIES CHEQ pool..."
-          cast send 0x2a92CAA3b01E64634e2E95AA533a5570a76c19A7 \
-            "approve(address,uint256)" 0x2626664c2603336E57B271c5C0b26F421741e481 \
-            1000000000000000000000000000 \
-            --rpc-url https://mainnet.base.org \
-            --private-key "$PRIVATE_KEY" \
-            --legacy
-
-          cast send 0x2626664c2603336E57B271c5C0b26F421741e481 \
-            "createAndInitializePoolIfNecessary(address,address,uint24,uint160)" \
-            0x2a92CAA3b01E64634e2E95AA533a5570a76c19A7 \
-            0x4200000000000000000000000000000000000006 \
-            10000 \
-            0 \
-            --rpc-url https://mainnet.base.org \
-            --private-key "$PRIVATE_KEY" \
-            --legacy
-          echo "✅ PENNIES CHEQ pool created"
-
-      - name: Summary
-        run: |
-          echo "🎉 All three Uniswap V3 pools are live on Base Mainnet."
-          echo "Check on DexScreener in a few minutes:"
-          echo "  SGUIDE: https://dexscreener.com/base/0xb50DCEb0570557B9B7FE43D8cBDc9B3457D3dc5a"
-          echo "  VDOO:   https://dexscreener.com/base/0x38e4f08D08b4D772A7B75669C356b4749dd2d30b"
-          echo "  PENNIES: https://dexscreener.com/base/0x2a92CAA3b01E64634e2E95AA533a5570a76c19A7"
