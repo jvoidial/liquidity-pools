@@ -1,0 +1,68 @@
+name: Add Liquidity to All Three Pools
+
+on:
+  workflow_dispatch:
+
+jobs:
+  add-liquidity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Add SGUIDE Liquidity
+        env:
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_KEY }}
+        run: |
+          echo ">>> Adding SGUIDE liquidity..."
+          cast send 0xb50DCEb0570557B9B7FE43D8cBDc9B3457D3dc5a \
+            "approve(address,uint256)" 0x2626664c2603336E57B271c5C0b26F421741e481 \
+            10000000000000000000000 \
+            --rpc-url https://mainnet.base.org --private-key "$PRIVATE_KEY" --legacy
+          cast send 0x2626664c2603336E57B271c5C0b26F421741e481 \
+            "addLiquidity(address,address,uint24,int24,int24,uint256,uint256,address,uint256)" \
+            0xb50DCEb0570557B9B7FE43D8cBDc9B3457D3dc5a 0x4200000000000000000000000000000000000006 10000 -887200 887200 \
+            10000000000000000000000 1000000000000000 0x3212D08f2ad637918bd90932829159874E39bE4c 9999999999 \
+            --rpc-url https://mainnet.base.org --private-key "$PRIVATE_KEY" --value 0.001ether --legacy --gas-limit 300000
+          echo "✅ SGUIDE done"
+
+      - name: Add VDOO Liquidity
+        env:
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_KEY }}
+        run: |
+          echo ">>> Adding VDOO liquidity..."
+          cast send 0x38e4f08D08b4D772A7B75669C356b4749dd2d30b \
+            "approve(address,uint256)" 0x2626664c2603336E57B271c5C0b26F421741e481 \
+            100000000000000000000000 \
+            --rpc-url https://mainnet.base.org --private-key "$PRIVATE_KEY" --legacy
+          cast send 0x2626664c2603336E57B271c5C0b26F421741e481 \
+            "addLiquidity(address,address,uint24,int24,int24,uint256,uint256,address,uint256)" \
+            0x38e4f08D08b4D772A7B75669C356b4749dd2d30b 0x4200000000000000000000000000000000000006 10000 -887200 887200 \
+            100000000000000000000000 1000000000000000 0x3212D08f2ad637918bd90932829159874E39bE4c 9999999999 \
+            --rpc-url https://mainnet.base.org --private-key "$PRIVATE_KEY" --value 0.001ether --legacy --gas-limit 300000
+          echo "✅ VDOO done"
+
+      - name: Add PENNIES CHEQ Liquidity
+        env:
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_KEY }}
+        run: |
+          echo ">>> Adding PENNIES CHEQ liquidity..."
+          cast send 0x2a92CAA3b01E64634e2E95AA533a5570a76c19A7 \
+            "approve(address,uint256)" 0x2626664c2603336E57B271c5C0b26F421741e481 \
+            1000000000000000000000000000 \
+            --rpc-url https://mainnet.base.org --private-key "$PRIVATE_KEY" --legacy
+          cast send 0x2626664c2603336E57B271c5C0b26F421741e481 \
+            "addLiquidity(address,address,uint24,int24,int24,uint256,uint256,address,uint256)" \
+            0x2a92CAA3b01E64634e2E95AA533a5570a76c19A7 0x4200000000000000000000000000000000000006 10000 -887200 887200 \
+            1000000000000000000000000000 1000000000000000 0x3212D08f2ad637918bd90932829159874E39bE4c 9999999999 \
+            --rpc-url https://mainnet.base.org --private-key "$PRIVATE_KEY" --value 0.001ether --legacy --gas-limit 300000
+          echo "✅ PENNIES CHEQ done"
+
+      - name: Summary
+        run: |
+          echo "🎉 All three pools now have liquidity!"
+          echo "Check DexScreener:"
+          echo "  SGUIDE: https://dexscreener.com/base/0xb50DCEb0570557B9B7FE43D8cBDc9B3457D3dc5a"
+          echo "  VDOO:   https://dexscreener.com/base/0x38e4f08D08b4D772A7B75669C356b4749dd2d30b"
+          echo "  PENNIES: https://dexscreener.com/base/0x2a92CAA3b01E64634e2E95AA533a5570a76c19A7"
