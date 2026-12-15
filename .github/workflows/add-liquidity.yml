@@ -1,4 +1,6 @@
 name: Create Remaining Pools
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:

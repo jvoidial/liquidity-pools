@@ -1,4 +1,6 @@
 name: Add Liquidity to All Three Pools
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:
